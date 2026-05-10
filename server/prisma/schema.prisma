@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(255)
+  passwordHash  String   @map("password_hash")
+  profilePhoto  String?  @map("profile_photo") @db.VarChar(500)
+  isAdmin       Boolean  @default(false) @map("is_admin")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  trips          Trip[]
+  notes          TripNote[]
+  checklistItems ChecklistItem[]
+
+  @@map("users")
+}
+
+model Trip {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")
+  name        String    @db.VarChar(200)
+  description String?   @db.Text
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime  @map("end_date") @db.Date
+  coverPhoto  String?   @map("cover_photo") @db.VarChar(500)
+  totalBudget Decimal?  @map("total_budget") @db.Decimal(10, 2)
+  isPublic    Boolean   @default(false) @map("is_public")
+  shareToken  String?   @unique @map("share_token") @db.VarChar(100)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stops          TripStop[]
+  notes          TripNote[]
+  checklistItems ChecklistItem[]
+  expenses       TripExpense[]
+
+  @@map("trips")
+}
+
+model City {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(100)
+  country         String   @db.VarChar(100)
+  region          String?  @db.VarChar(100)
+  costIndex       Decimal? @map("cost_index") @db.Decimal(5, 2)
+  popularityScore Int      @default(0) @map("popularity_score")
+  imageUrl        String?  @map("image_url") @db.VarChar(500)
+  description     String?  @db.Text
+
+  stops      TripStop[]
+  activities Activity[]
+
+  @@map("cities")
+}
+
+model TripStop {
+  id            Int      @id @default(autoincrement())
+  tripId        Int      @map("trip_id")
+  cityId        Int      @map("city_id")
+  arrivalDate   DateTime @map("arrival_date") @db.Date
+  departureDate DateTime @map("departure_date") @db.Date
+  orderIndex    Int      @map("order_index")
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  city       City     @relation(fields: [cityId], references: [id])
+  activities StopActivity[]
+
+  @@map("trip_stops")
+}
+
+model Activity {
+  id            Int      @id @default(autoincrement())
+  cityId        Int      @map("city_id")
+  name          String   @db.VarChar(200)
+  type          String   @db.VarChar(50)
+  description   String?  @db.Text
+  estimatedCost Decimal  @map("estimated_cost") @db.Decimal(8, 2)
+  durationHours Decimal  @map("duration_hours") @db.Decimal(4, 1)
+  imageUrl      String?  @map("image_url") @db.VarChar(500)
+
+  city  City          @relation(fields: [cityId], references: [id])
+  stops StopActivity[]
+
+  @@map("activities")
+}
+
+model StopActivity {
+  id            Int      @id @default(autoincrement())
+  stopId        Int      @map("stop_id")
+  activityId    Int      @map("activity_id")
+  scheduledDate DateTime @map("scheduled_date") @db.Date
+  scheduledTime String?  @map("scheduled_time") @db.VarChar(10)
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  stop     TripStop @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@unique([stopId, activityId])
+  @@map("stop_activities")
+}
+
+model TripExpense {
+  id        Int      @id @default(autoincrement())
+  tripId    Int      @map("trip_id")
+  category  String   @db.VarChar(50)
+  label     String   @db.VarChar(200)
+  amount    Decimal  @db.Decimal(10, 2)
+  date      DateTime @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@map("trip_expenses")
+}
+
+model ChecklistItem {
+  id        Int      @id @default(autoincrement())
+  tripId    Int      @map("trip_id")
+  userId    Int      @map("user_id")
+  itemName  String   @map("item_name") @db.VarChar(200)
+  category  String   @db.VarChar(50)
+  isPacked  Boolean  @default(false) @map("is_packed")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("checklist_items")
+}
+
+model TripNote {
+  id        Int      @id @default(autoincrement())
+  tripId    Int      @map("trip_id")
+  userId    Int      @map("user_id")
+  stopId    Int?     @map("stop_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("trip_notes")
+}
