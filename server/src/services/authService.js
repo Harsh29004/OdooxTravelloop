@@ -37,7 +37,8 @@ const signup = async ({ name, email, password }) => {
 };
 
 const login = async ({ email, password }) => {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const cleanEmail = email.trim().toLowerCase();
+  const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
   if (!user) {
     const err = new Error('Invalid email or password');
     err.status = 401;

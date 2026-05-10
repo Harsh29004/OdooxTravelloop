@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { LayoutDashboard, Plane, User, Shield, Globe, LogOut } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: '🏠' },
-  { to: '/trips', label: 'My Trips', icon: '✈️' },
-  { to: '/profile', label: 'Profile', icon: '👤' },
+  { to: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
+  { to: '/trips', label: 'My Trips', icon: <Plane size={20} /> },
+  { to: '/profile', label: 'Profile', icon: <User size={20} /> },
 ];
 
 const Sidebar = () => {
@@ -14,7 +15,7 @@ const Sidebar = () => {
 
   const navItems = [
     ...NAV_ITEMS,
-    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin', icon: '🛡️' }] : []),
+    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin', icon: <Shield size={20} /> }] : []),
   ];
 
   const handleLogout = () => {
@@ -29,10 +30,10 @@ const Sidebar = () => {
         <Link to="/dashboard" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
             width: 36, height: 36, borderRadius: 10,
-            background: 'linear-gradient(135deg, #1D9E75, #185FA5)',
+            background: 'var(--color-primary)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 18,
-          }}>🌍</div>
+            color: 'white',
+          }}><Globe size={20} strokeWidth={2.5} /></div>
           <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-primary)' }}>Traveloop</span>
         </Link>
       </div>
@@ -86,8 +87,8 @@ const Sidebar = () => {
             <p style={{ fontSize: 11, color: 'var(--color-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user?.email}</p>
           </div>
         </div>
-        <button onClick={handleLogout} className="btn btn-ghost" style={{ width: '100%', fontSize: 13 }}>
-          🚪 Sign Out
+        <button onClick={handleLogout} className="btn btn-ghost" style={{ width: '100%', fontSize: 13, display: 'flex', justifyContent: 'center', gap: 6 }}>
+          <LogOut size={16} /> Sign Out
         </button>
       </div>
     </aside>
@@ -123,12 +124,11 @@ export const BottomNav = () => {
 };
 
 export const PageWrapper = ({ children }) => (
-  <div className="page-wrapper">
+  <div className="app-container">
     <Sidebar />
     <main className="main-content">
       {children}
     </main>
-    <BottomNav />
   </div>
 );
 

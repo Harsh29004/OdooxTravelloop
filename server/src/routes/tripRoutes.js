@@ -23,6 +23,7 @@ const upload = multer({
 });
 
 router.get('/', authMiddleware, tripController.getTrips);
+router.get('/stats', authMiddleware, tripController.getTripStats);
 router.post('/', authMiddleware, upload.single('coverPhoto'), createTripRules, validate, tripController.createTrip);
 router.get('/shared/:token', tripController.getSharedTrip);
 router.get('/:id', authMiddleware, tripController.getTrip);

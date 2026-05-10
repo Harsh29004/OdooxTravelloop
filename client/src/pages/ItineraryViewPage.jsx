@@ -84,13 +84,14 @@ const ItineraryViewPage = () => {
         {/* Header */}
         <div style={{
           background: trip.coverPhoto
-            ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url(${trip.coverPhoto}) center/cover`
-            : 'linear-gradient(135deg, #0F3D2E, #1D9E75)',
+            ? `linear-gradient(135deg, rgba(79,70,229,0.7) 0%, rgba(109,40,217,0.6) 100%), url(${trip.coverPhoto}) center/cover`
+            : 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6d28d9 100%)',
           borderRadius: 16,
           padding: '32px',
           color: 'white',
           marginBottom: 24,
           position: 'relative',
+          overflow: 'hidden',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
             <div>
@@ -138,9 +139,9 @@ const ItineraryViewPage = () => {
                 fontWeight: 600,
                 fontSize: 13,
                 cursor: 'pointer',
-                background: viewMode === v ? 'white' : 'transparent',
-                color: viewMode === v ? 'var(--color-primary)' : 'var(--color-muted)',
-                boxShadow: viewMode === v ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
+                background: viewMode === v ? 'var(--color-surface)' : 'transparent',
+                color: viewMode === v ? 'var(--color-text)' : 'var(--color-muted)',
+                boxShadow: viewMode === v ? '0 1px 4px rgba(0,0,0,0.2)' : 'none',
               }}
             >
               {v === 'timeline' ? '📅 Timeline' : '🏙 By City'}
@@ -190,7 +191,7 @@ const ItineraryViewPage = () => {
                         .sort((a, b) => (a.scheduledTime || '00:00').localeCompare(b.scheduledTime || '00:00'))
                         .map(sa => (
                         <div key={sa.id} style={{
-                          background: 'white',
+                          background: 'var(--color-surface)',
                           border: '1px solid var(--color-border)',
                           borderRadius: 10,
                           padding: '12px 16px',
@@ -222,7 +223,7 @@ const ItineraryViewPage = () => {
                     </div>
                   ) : (
                     <div style={{
-                      background: 'white',
+                      background: 'var(--color-surface)',
                       border: '1px dashed var(--color-border)',
                       borderRadius: 10,
                       padding: '12px 16px',
@@ -240,23 +241,42 @@ const ItineraryViewPage = () => {
           // By city view
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {trip.stops?.map((stop, idx) => (
-              <div key={stop.id} className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <div>
-                    <h3 style={{ fontWeight: 600, fontSize: 18 }}>
-                      <span style={{ color: 'var(--color-primary)', marginRight: 8 }}>{idx + 1}.</span>
-                      {stop.city?.name}
-                    </h3>
-                    <p style={{ color: 'var(--color-muted)', fontSize: 13 }}>
-                      {stop.city?.country} · {formatDateRange(stop.arrivalDate, stop.departureDate)}
-                    </p>
+              <div key={stop.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                {/* Gradient city header */}
+                <div style={{
+                  background: stop.city?.imageUrl
+                    ? `linear-gradient(135deg, rgba(79,70,229,0.85) 0%, rgba(109,40,217,0.75) 100%), url(${stop.city.imageUrl}) center/cover no-repeat`
+                    : 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6d28d9 100%)',
+                  color: 'white',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  position: 'relative',
+                  overflow: 'hidden',
+                }}>
+                  <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 60%)', pointerEvents: 'none' }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative' }}>
+                    <div style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, boxShadow: '0 0 12px rgba(255,255,255,0.15)' }}>
+                      {idx + 1}
+                    </div>
+                    <div>
+                      <h3 style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.01em', textShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>{stop.city?.name}</h3>
+                      <p style={{ fontSize: 12, opacity: 0.85, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <span style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 4, padding: '1px 6px', fontSize: 11 }}>{stop.city?.country}</span>
+                        <span style={{ opacity: 0.6 }}>·</span>
+                        {formatDateRange(stop.arrivalDate, stop.departureDate)}
+                      </p>
+                    </div>
                   </div>
                   {stop.city?.costIndex && (
-                    <span style={{ fontSize: 13, color: 'var(--color-accent)', fontWeight: 500 }}>
+                    <span style={{ fontSize: 12, background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 8, padding: '4px 10px', fontWeight: 600, position: 'relative' }}>
                       ~{formatCurrency(stop.city.costIndex)}/day
                     </span>
                   )}
                 </div>
+                {/* Activities body */}
+                <div style={{ padding: '16px 20px' }}>
 
                 {stop.activities?.length > 0 ? (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
@@ -285,15 +305,17 @@ const ItineraryViewPage = () => {
                     No activities added for this city yet.
                   </p>
                 )}
+                </div>
               </div>
             ))}
           </div>
         )}
 
         {/* Total cost */}
-        <div className="card" style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--color-primary-light)', border: 'none' }}>
-          <span style={{ fontWeight: 600, fontSize: 16 }}>Total Estimated Cost</span>
-          <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--color-primary)' }}>
+        <div className="card" style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)', border: 'none', overflow: 'hidden', position: 'relative' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 60%)', pointerEvents: 'none' }} />
+          <span style={{ fontWeight: 600, fontSize: 16, color: 'white', position: 'relative' }}>Total Estimated Cost</span>
+          <span style={{ fontSize: 22, fontWeight: 700, color: 'white', position: 'relative' }}>
             {formatCurrency(totalCost)}
           </span>
         </div>

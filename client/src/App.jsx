@@ -23,9 +23,11 @@ const ProtectedRoute = ({ children }) => {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>🌍</div>
-          <Spinner size={36} dark />
-          <p style={{ marginTop: 12, color: 'var(--color-muted)', fontSize: 14 }}>Loading Traveloop...</p>
+          <div style={{ marginBottom: 16, color: 'var(--color-primary)' }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+          </div>
+          <Spinner size={36} />
+          <p style={{ marginTop: 16, color: 'var(--color-muted)', fontSize: 14 }}>Loading Traveloop...</p>
         </div>
       </div>
     );

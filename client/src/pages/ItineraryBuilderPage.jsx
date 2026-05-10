@@ -11,6 +11,8 @@ import {
 } from '../services/tripService';
 import { getCities, getActivities } from '../services/cityService';
 import { formatDate, formatDateRange, formatCurrency, activityTypeLabel } from '../utils/formatters';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { Calendar, Wallet, Eye, Map, Clock, X } from 'lucide-react';
 
 // City Search Modal
 const CitySearchModal = ({ tripId, trip, onClose, onAdd }) => {
@@ -85,6 +87,7 @@ const CitySearchModal = ({ tripId, trip, onClose, onAdd }) => {
           type="text"
           className="input"
           placeholder="Search cities..."
+          autoComplete="off"
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={{ marginBottom: 12 }}
@@ -105,11 +108,12 @@ const CitySearchModal = ({ tripId, trip, onClose, onAdd }) => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                background: form.cityId === city.id ? 'var(--color-primary-light)' : 'white',
-                transition: 'background 0.1s',
+                background: form.cityId === city.id ? 'rgba(79,70,229,0.2)' : 'transparent',
+                borderLeft: form.cityId === city.id ? '3px solid #7c3aed' : '3px solid transparent',
+                transition: 'all 0.15s',
               }}
-              onMouseEnter={e => { if (form.cityId !== city.id) e.currentTarget.style.background = 'var(--color-bg)'; }}
-              onMouseLeave={e => { if (form.cityId !== city.id) e.currentTarget.style.background = 'white'; }}
+              onMouseEnter={e => { if (form.cityId !== city.id) e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
+              onMouseLeave={e => { if (form.cityId !== city.id) e.currentTarget.style.background = 'transparent'; }}
             >
               <div>
                 <span style={{ fontWeight: 500, fontSize: 14 }}>{city.name}</span>
@@ -123,8 +127,8 @@ const CitySearchModal = ({ tripId, trip, onClose, onAdd }) => {
         </div>
 
         {form.cityName && (
-          <div style={{ background: 'var(--color-primary-light)', padding: '8px 12px', borderRadius: 8, marginBottom: 14, fontSize: 13, color: 'var(--color-primary)' }}>
-            Selected: <strong>{form.cityName}</strong>
+          <div style={{ background: 'rgba(79,70,229,0.15)', border: '1px solid rgba(109,40,217,0.4)', padding: '8px 12px', borderRadius: 8, marginBottom: 14, fontSize: 13, color: '#a78bfa', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ opacity: 0.7 }}>✓</span> Selected: <strong style={{ color: 'white' }}>{form.cityName}</strong>
           </div>
         )}
 
@@ -251,17 +255,25 @@ const ActivitySearchModal = ({ stop, onClose, onAdd }) => {
                 padding: '10px 14px',
                 cursor: 'pointer',
                 borderBottom: '1px solid var(--color-border)',
-                background: form.activityId === act.id ? 'var(--color-primary-light)' : 'white',
-                transition: 'background 0.1s',
+                background: form.activityId === act.id ? 'rgba(79,70,229,0.2)' : 'transparent',
+                borderLeft: form.activityId === act.id ? '3px solid #7c3aed' : '3px solid transparent',
+                transition: 'all 0.15s',
               }}
+              onMouseEnter={e => { if (form.activityId !== act.id) e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
+              onMouseLeave={e => { if (form.activityId !== act.id) e.currentTarget.style.background = 'transparent'; }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <span style={{ fontWeight: 500, fontSize: 14 }}>{act.name}</span>
-                  <span className={`badge type-${act.type}`} style={{ marginLeft: 8, fontSize: 11 }}>
-                    {activityTypeLabel(act.type)}
-                  </span>
-                </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    {act.imageUrl && (
+                      <img src={act.imageUrl} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover' }} />
+                    )}
+                    <div>
+                      <div style={{ fontWeight: 500, fontSize: 14 }}>{act.name}</div>
+                      <div className={`badge type-${act.type}`} style={{ fontSize: 11, marginTop: 4, display: 'inline-block' }}>
+                        {activityTypeLabel(act.type)}
+                      </div>
+                    </div>
+                  </div>
                 <div style={{ textAlign: 'right', fontSize: 12 }}>
                   <div style={{ color: 'var(--color-primary)', fontWeight: 600 }}>{formatCurrency(act.estimatedCost)}</div>
                   <div style={{ color: 'var(--color-muted)' }}>{act.durationHours}h</div>
@@ -375,13 +387,19 @@ const ItineraryBuilderPage = () => {
     setRemoveActivity(null);
   };
 
-  const moveStop = async (idx, dir) => {
-    const stops = [...trip.stops];
-    const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= stops.length) return;
-    [stops[idx], stops[newIdx]] = [stops[newIdx], stops[idx]];
+  const onDragEnd = async (result) => {
+    if (!result.destination) return;
+    const sourceIdx = result.source.index;
+    const destIdx = result.destination.index;
+    if (sourceIdx === destIdx) return;
+
+    const stops = Array.from(trip.stops);
+    const [moved] = stops.splice(sourceIdx, 1);
+    stops.splice(destIdx, 0, moved);
+
     const reordered = stops.map((s, i) => ({ ...s, orderIndex: i }));
     setTrip(prev => ({ ...prev, stops: reordered }));
+
     try {
       await reorderStops(id, reordered.map(s => ({ id: s.id, orderIndex: s.orderIndex })));
     } catch {
@@ -440,21 +458,21 @@ const ItineraryBuilderPage = () => {
               <span>Builder</span>
             </div>
             <h1 className="page-title">{trip?.name}</h1>
-            <p className="page-subtitle">
-              📅 {formatDateRange(trip?.startDate, trip?.endDate)} · {trip?.stops?.length || 0} cities
+            <p className="page-subtitle" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Calendar size={14} /> {formatDateRange(trip?.startDate, trip?.endDate)} · {trip?.stops?.length || 0} cities
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             {totalCost > 0 && (
-              <div style={{ background: 'var(--color-primary-light)', padding: '8px 14px', borderRadius: 10, fontSize: 13, color: 'var(--color-primary)' }}>
-                💰 Est. {formatCurrency(totalCost)}
+              <div style={{ background: 'var(--color-primary-light)', padding: '8px 14px', borderRadius: 10, fontSize: 13, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Wallet size={14} /> Est. {formatCurrency(totalCost)}
               </div>
             )}
             <button
               className="btn btn-secondary"
               onClick={() => navigate(`/trips/${id}/view`)}
             >
-              👁 View Itinerary
+              <Eye size={14} /> View Itinerary
             </button>
             <button
               className="btn btn-primary"
@@ -469,115 +487,157 @@ const ItineraryBuilderPage = () => {
         {/* Stops */}
         {trip?.stops?.length === 0 ? (
           <EmptyState
-            icon="🗺️"
+            icon={<Map size={40} strokeWidth={1} />}
             title="No cities added yet"
             description="Start building your itinerary by adding your first destination"
             action={<button className="btn btn-primary" onClick={() => setShowCityModal(true)}>+ Add First City</button>}
           />
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {trip.stops.map((stop, idx) => (
-              <div key={stop.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                {/* Stop header */}
-                <div style={{
-                  background: 'linear-gradient(135deg, var(--color-text), #374151)',
-                  color: 'white',
-                  padding: '14px 18px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{
-                      width: 32, height: 32, borderRadius: 8,
-                      background: 'rgba(255,255,255,0.15)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontWeight: 700, fontSize: 14,
-                    }}>
-                      {idx + 1}
-                    </div>
-                    <div>
-                      <h3 style={{ fontWeight: 600, fontSize: 16 }}>{stop.city?.name}</h3>
-                      <p style={{ fontSize: 12, opacity: 0.8 }}>
-                        {stop.city?.country} · {formatDateRange(stop.arrivalDate, stop.departureDate)}
-                      </p>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <div style={{ display: 'flex', gap: 4 }}>
-                      <button
-                        disabled={idx === 0}
-                        onClick={() => moveStop(idx, -1)}
-                        style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: 6, width: 28, height: 28, cursor: idx === 0 ? 'not-allowed' : 'pointer', opacity: idx === 0 ? 0.4 : 1 }}
-                      >↑</button>
-                      <button
-                        disabled={idx === trip.stops.length - 1}
-                        onClick={() => moveStop(idx, 1)}
-                        style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: 6, width: 28, height: 28, cursor: idx === trip.stops.length - 1 ? 'not-allowed' : 'pointer', opacity: idx === trip.stops.length - 1 ? 0.4 : 1 }}
-                      >↓</button>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteStop(stop)}
-                      style={{ background: 'rgba(226,75,74,0.25)', border: 'none', color: 'white', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 13 }}
-                    >
-                      ✕ Remove
-                    </button>
-                  </div>
-                </div>
-
-                {/* Activities */}
-                <div style={{ padding: '16px 18px' }}>
-                  {stop.activities?.length === 0 ? (
-                    <p style={{ color: 'var(--color-muted)', fontSize: 13, fontStyle: 'italic', marginBottom: 12 }}>
-                      No activities added yet. Add some to build your day!
-                    </p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-                      {stop.activities.map(sa => (
-                        <div key={sa.id} style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          padding: '10px 14px',
-                          background: 'var(--color-bg)',
-                          borderRadius: 8,
-                          border: '1px solid var(--color-border)',
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div>
-                              <span style={{ fontWeight: 500, fontSize: 14 }}>{sa.activity?.name}</span>
-                              <span className={`badge type-${sa.activity?.type}`} style={{ marginLeft: 8, fontSize: 11 }}>
-                                {activityTypeLabel(sa.activity?.type)}
-                              </span>
+          <DragDropContext onDragEnd={onDragEnd}>
+            <Droppable droppableId="stops-list">
+              {(provided) => (
+                <div 
+                  {...provided.droppableProps} 
+                  ref={provided.innerRef}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+                >
+                  {trip.stops.map((stop, idx) => (
+                    <Draggable key={stop.id.toString()} draggableId={stop.id.toString()} index={idx}>
+                      {(provided, snapshot) => (
+                        <div 
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          className="card" 
+                          style={{ 
+                            padding: 0, 
+                            overflow: 'hidden',
+                            ...provided.draggableProps.style,
+                            boxShadow: snapshot.isDragging ? '0 10px 25px rgba(0,0,0,0.1)' : undefined
+                          }}
+                        >
+                          {/* Stop header - Premium gradient card */}
+                          <div style={{
+                            background: stop.city?.imageUrl
+                              ? `linear-gradient(135deg, rgba(79,70,229,0.85) 0%, rgba(109,40,217,0.75) 100%), url(${stop.city.imageUrl}) center/cover no-repeat`
+                              : `linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6d28d9 100%)`,
+                            color: 'white',
+                            padding: '18px 20px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            position: 'relative',
+                            overflow: 'hidden',
+                          }}>
+                            {/* Radial glow overlay */}
+                            <div style={{
+                              position: 'absolute', inset: 0,
+                              background: 'radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 60%)',
+                              pointerEvents: 'none',
+                            }} />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 14, position: 'relative' }}>
+                              {/* Glowing index badge */}
+                              <div style={{
+                                width: 36, height: 36, borderRadius: 10,
+                                background: 'rgba(255,255,255,0.18)',
+                                backdropFilter: 'blur(8px)',
+                                border: '1px solid rgba(255,255,255,0.3)',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                fontWeight: 700, fontSize: 15,
+                                boxShadow: '0 0 12px rgba(255,255,255,0.15)',
+                                flexShrink: 0,
+                              }}>
+                                {idx + 1}
+                              </div>
+                              <div>
+                                <h3 style={{ fontWeight: 700, fontSize: 17, letterSpacing: '-0.01em', textShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>{stop.city?.name}</h3>
+                                <p style={{ fontSize: 12, opacity: 0.85, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                  <span style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 4, padding: '1px 6px', fontSize: 11 }}>{stop.city?.country}</span>
+                                  <span style={{ opacity: 0.6 }}>·</span>
+                                  {formatDateRange(stop.arrivalDate, stop.departureDate)}
+                                </p>
+                              </div>
                             </div>
-                            <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-                              {sa.scheduledTime && `🕐 ${sa.scheduledTime}`}
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', position: 'relative' }}>
+                              <div
+                                {...provided.dragHandleProps}
+                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.6)', padding: '6px', cursor: 'grab', borderRadius: 6, background: 'rgba(255,255,255,0.08)' }}
+                                title="Drag to reorder"
+                              >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                              </div>
+                              <button
+                                onClick={() => handleDeleteStop(stop)}
+                                style={{ background: 'rgba(239,68,68,0.25)', backdropFilter: 'blur(4px)', border: '1px solid rgba(239,68,68,0.4)', color: 'white', borderRadius: 8, padding: '5px 12px', cursor: 'pointer', fontSize: 13, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 5, transition: 'background 0.2s' }}
+                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.45)'}
+                                onMouseLeave={e => e.currentTarget.style.background = 'rgba(239,68,68,0.25)'}
+                              >
+                                ✕ Remove
+                              </button>
                             </div>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                            <span style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: 14 }}>
-                              {formatCurrency(sa.activity?.estimatedCost)}
-                            </span>
+
+                          {/* Activities */}
+                          <div style={{ padding: '16px 18px' }}>
+                            {stop.activities?.length === 0 ? (
+                              <p style={{ color: 'var(--color-muted)', fontSize: 13, fontStyle: 'italic', marginBottom: 12 }}>
+                                No activities added yet. Add some to build your day!
+                              </p>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+                                {stop.activities.map(sa => (
+                                  <div key={sa.id} style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    padding: '10px 14px',
+                                    background: 'var(--color-bg)',
+                                    borderRadius: 8,
+                                    border: '1px solid var(--color-border)',
+                                  }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                      {sa.activity?.imageUrl && (
+                                        <img src={sa.activity.imageUrl} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover' }} />
+                                      )}
+                                      <div>
+                                        <span style={{ fontWeight: 500, fontSize: 14, display: 'block' }}>{sa.activity?.name}</span>
+                                        <span className={`badge type-${sa.activity?.type}`} style={{ fontSize: 11, marginTop: 4, display: 'inline-block' }}>
+                                          {activityTypeLabel(sa.activity?.type)}
+                                        </span>
+                                      </div>
+                                      <div style={{ fontSize: 12, color: 'var(--color-muted)', marginLeft: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
+                                        {sa.scheduledTime && <><Clock size={12} /> {sa.scheduledTime}</>}
+                                      </div>
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                      <span style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: 14 }}>
+                                        {formatCurrency(sa.activity?.estimatedCost)}
+                                      </span>
+                                      <button
+                                        onClick={() => setRemoveActivity({ stopId: stop.id, activityId: sa.activity.id })}
+                                        style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}
+                                      >✕</button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                             <button
-                              onClick={() => setRemoveActivity({ stopId: stop.id, activityId: sa.activity.id })}
-                              style={{ background: 'none', border: 'none', color: 'var(--color-danger)', cursor: 'pointer', fontSize: 16, lineHeight: 1 }}
-                            >✕</button>
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setShowActivityModal(stop)}
+                              id={`btn-add-activity-${stop.id}`}
+                            >
+                              + Add Activity
+                            </button>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setShowActivityModal(stop)}
-                    id={`btn-add-activity-${stop.id}`}
-                  >
-                    + Add Activity
-                  </button>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
+            </Droppable>
+          </DragDropContext>
         )}
       </div>
     </PageWrapper>

@@ -6,9 +6,10 @@ import ToastContainer from '../components/common/Toast';
 import { useToast } from '../hooks/useToast';
 import { getTrips, deleteTrip, toggleShare } from '../services/tripService';
 import { formatDateRange, getTripStatus, formatCurrency, tripDuration } from '../utils/formatters';
+import { Link as LinkIcon, Calendar, MapPin, Search, Plane } from 'lucide-react';
 
 const STATUS_LABELS = { upcoming: 'Upcoming', ongoing: 'Ongoing', completed: 'Completed' };
-const STATUS_CLASSES = { upcoming: 'status-upcoming', ongoing: 'status-ongoing', completed: 'status-completed' };
+const STATUS_CLASSES = { upcoming: 'badge-warning', ongoing: 'badge-success', completed: 'badge-primary' };
 
 const TripCard = ({ trip, onDelete, onShare }) => {
   const navigate = useNavigate();
@@ -21,15 +22,20 @@ const TripCard = ({ trip, onDelete, onShare }) => {
         height: 120,
         background: trip.coverPhoto
           ? `url(${trip.coverPhoto}) center/cover no-repeat`
-          : `linear-gradient(135deg, hsl(${(trip.id * 47) % 360}, 60%, 40%), hsl(${(trip.id * 47 + 60) % 360}, 70%, 50%))`,
+          : [
+              'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+              'linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%)',
+              'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)',
+              'linear-gradient(135deg, #4338ca 0%, #6d28d9 100%)',
+            ][trip.id % 4],
         position: 'relative',
       }}>
         <span className={`badge ${STATUS_CLASSES[status]}`} style={{ position: 'absolute', top: 10, left: 10 }}>
           {STATUS_LABELS[status]}
         </span>
         {trip.isPublic && (
-          <span className="badge badge-accent" style={{ position: 'absolute', top: 10, right: 10, fontSize: 11 }}>
-            🔗 Shared
+          <span className="badge badge-accent" style={{ position: 'absolute', top: 10, right: 10, fontSize: 11, display: 'flex', gap: 4 }}>
+            <LinkIcon size={12} /> Shared
           </span>
         )}
       </div>
@@ -39,12 +45,12 @@ const TripCard = ({ trip, onDelete, onShare }) => {
         <h3 style={{ fontWeight: 600, fontSize: 15, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {trip.name}
         </h3>
-        <p style={{ fontSize: 12, color: 'var(--color-muted)', marginBottom: 8 }}>
-          📅 {formatDateRange(trip.startDate, trip.endDate)} · {tripDuration(trip.startDate, trip.endDate)} days
+        <p style={{ fontSize: 12, color: 'var(--color-muted)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Calendar size={12} /> {formatDateRange(trip.startDate, trip.endDate)} · {tripDuration(trip.startDate, trip.endDate)} days
         </p>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-            🏙 {trip._count?.stops || 0} {trip._count?.stops === 1 ? 'city' : 'cities'}
+          <span style={{ fontSize: 12, color: 'var(--color-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <MapPin size={12} /> {trip._count?.stops || 0} {trip._count?.stops === 1 ? 'city' : 'cities'}
           </span>
           {trip.totalBudget && (
             <span style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: 14 }}>
@@ -61,8 +67,8 @@ const TripCard = ({ trip, onDelete, onShare }) => {
           <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/trips/${trip.id}/builder`)}>
             Edit
           </button>
-          <button className="btn btn-ghost btn-sm" onClick={() => onShare(trip)}>
-            {trip.isPublic ? '🔗 Unshare' : '🔗 Share'}
+          <button className="btn btn-ghost btn-sm" onClick={() => onShare(trip)} style={{ display: 'flex', gap: 6 }}>
+            <LinkIcon size={14} /> {trip.isPublic ? 'Unshare' : 'Share'}
           </button>
           <button className="btn btn-ghost btn-sm" style={{ color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }} onClick={() => onDelete(trip)}>
             Delete
@@ -192,7 +198,7 @@ const MyTripsPage = () => {
           <input
             type="text"
             className="input"
-            placeholder="🔍 Search trips..."
+            placeholder="Search trips..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             style={{ maxWidth: 280 }}
@@ -223,7 +229,7 @@ const MyTripsPage = () => {
           </div>
         ) : (
           <EmptyState
-            icon={search ? '🔍' : '✈️'}
+            icon={search ? <Search size={40} strokeWidth={1} /> : <Plane size={40} strokeWidth={1} />}
             title={search ? 'No trips found' : 'No trips yet'}
             description={search ? `No trips match "${search}"` : 'Create your first trip to get started!'}
             action={!search && (

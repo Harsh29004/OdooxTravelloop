@@ -18,6 +18,7 @@ A full-stack travel planning application built for the Odoo Hiring Hackathon.
 | Auth | JWT + bcrypt |
 | Validation | express-validator + custom hooks |
 | Charts | Recharts |
+| Icons | Lucide React |
 
 ## Features
 
@@ -30,6 +31,7 @@ A full-stack travel planning application built for the Odoo Hiring Hackathon.
 - 📝 Trip Notes: Linked to specific stops with inline editing
 - 🔗 Public Sharing: Generate shareable links for read-only trip views
 - 👤 Profile: Photo upload, name/password management, account deletion
+- 🌑 Design: Premium Dark Mode aesthetic with Lucide React iconography
 
 ## Setup Instructions
 
@@ -37,24 +39,37 @@ A full-stack travel planning application built for the Odoo Hiring Hackathon.
 - Node.js v18+
 - PostgreSQL 14+ running locally
 
-### Database Setup
-1. Create a PostgreSQL database named `traveloop`
-2. Note your PostgreSQL username, password, host, port
+### Step 1 — Backend Setup
 
-### Backend Setup
+> ⚠️ All server commands must be run from inside the `traveloop/server` folder.
+
 ```bash
-cd server
-cp .env.example .env
-# Edit .env with your DATABASE_URL and a strong JWT_SECRET
+cd d:\odoo\traveloop\server
+
+# 1. Install dependencies
 npm install
+
+# 2. Copy environment file and edit it
+copy .env.example .env
+# Open .env and set DATABASE_URL, e.g.:
+# DATABASE_URL="postgresql://postgres:postgres@localhost:5432/traveloop"
+
+# 3. Create the DB tables (run migration)
 npx prisma migrate dev --name init
+
+# 4. Seed with 30 cities, 360 activities, and demo data
 node prisma/seed.js
+
+# 5. Start the backend server (runs on http://localhost:5000)
 npm run dev
 ```
 
-### Frontend Setup
+### Step 2 — Frontend Setup
+
+> ⚠️ Open a **new terminal** for this. Run from `traveloop/client`.
+
 ```bash
-cd client
+cd d:\odoo\traveloop\client
 npm install
 npm run dev
 ```

@@ -8,6 +8,7 @@ import ToastContainer from '../components/common/Toast';
 import { createTrip } from '../services/tripService';
 import { validateTripName, validateStartDate, validateEndDate, validateBudget } from '../utils/validators';
 import { tripDuration } from '../utils/formatters';
+import { Plane, Calendar } from 'lucide-react';
 
 const CreateTripPage = () => {
   const navigate = useNavigate();
@@ -79,7 +80,9 @@ const CreateTripPage = () => {
         </div>
 
         <div className="page-header">
-          <h1 className="page-title">✈️ Create New Trip</h1>
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Plane size={28} /> Create New Trip
+          </h1>
           <p className="page-subtitle">Plan your next adventure — add cities and activities next</p>
         </div>
 
@@ -93,6 +96,7 @@ const CreateTripPage = () => {
                 type="text"
                 className={`input ${errors.name ? 'error' : ''}`}
                 placeholder="e.g. European Summer 2025"
+                autoComplete="off"
                 value={form.name}
                 onChange={handleChange}
               />
@@ -141,8 +145,11 @@ const CreateTripPage = () => {
                 color: 'var(--color-primary)',
                 fontWeight: 500,
                 marginTop: -8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6
               }}>
-                📅 Trip duration: <strong>{duration} {duration === 1 ? 'day' : 'days'}</strong>
+                <Calendar size={14} /> Trip duration: <strong>{duration} {duration === 1 ? 'day' : 'days'}</strong>
               </div>
             )}
 
@@ -158,6 +165,7 @@ const CreateTripPage = () => {
                 name="description"
                 className={`input ${errors.description ? 'error' : ''}`}
                 placeholder="Describe your trip, goals, or special notes..."
+                autoComplete="off"
                 value={form.description}
                 onChange={handleChange}
                 maxLength={1000}
@@ -175,6 +183,7 @@ const CreateTripPage = () => {
                 placeholder="e.g. 3000"
                 min="0"
                 step="1"
+                autoComplete="off"
                 value={form.totalBudget}
                 onChange={handleChange}
               />
@@ -203,7 +212,7 @@ const CreateTripPage = () => {
                 Cancel
               </button>
               <button type="submit" className="btn btn-primary" disabled={loading} id="btn-create-trip">
-                {loading ? <><Spinner /> Creating...</> : '✈️ Create Trip'}
+                {loading ? <><Spinner /> Creating...</> : <><Plane size={16} /> Create Trip</>}
               </button>
             </div>
           </form>

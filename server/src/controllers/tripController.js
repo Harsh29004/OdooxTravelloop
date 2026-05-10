@@ -7,6 +7,11 @@ const getTrips = asyncHandler(async (req, res) => {
   res.json({ trips });
 });
 
+const getTripStats = asyncHandler(async (req, res) => {
+  const stats = await tripService.getTripStats(req.user.id);
+  res.json(stats);
+});
+
 const getTrip = asyncHandler(async (req, res) => {
   const trip = await tripService.getTripById(parseInt(req.params.id), req.user.id);
   res.json({ trip });
@@ -44,4 +49,4 @@ const toggleShare = asyncHandler(async (req, res) => {
   res.json({ trip, shareUrl });
 });
 
-module.exports = { getTrips, getTrip, getSharedTrip, createTrip, updateTrip, deleteTrip, toggleShare };
+module.exports = { getTrips, getTripStats, getTrip, getSharedTrip, createTrip, updateTrip, deleteTrip, toggleShare };

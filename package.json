@@ -1,0 +1,11 @@
+{
+  "name": "traveloop",
+  "version": "1.0.0",
+  "description": "Traveloop Full-Stack Project",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

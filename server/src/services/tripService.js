@@ -16,9 +16,31 @@ const getTripsForUser = async (userId) => {
   });
 };
 
+const getTripStats = async (userId) => {
+  const trips = await prisma.trip.findMany({
+    where: { userId },
+    select: { id: true, totalBudget: true }
+  });
+  
+  const totalTrips = trips.length;
+  const totalBudget = trips.reduce((sum, trip) => sum + (trip.totalBudget || 0), 0);
+  
+  const stops = await prisma.tripStop.findMany({
+    where: { trip: { userId } },
+    select: { cityId: true },
+    distinct: ['cityId']
+  });
+  const citiesVisited = stops.length;
+  
+  return { totalTrips, totalBudget, citiesVisited };
+};
+
 const getTripById = async (tripId, userId) => {
+  const id = parseInt(tripId);
+  if (isNaN(id)) throw Object.assign(new Error('Invalid Trip ID'), { status: 400 });
+
   const trip = await prisma.trip.findFirst({
-    where: { id: tripId, userId },
+    where: { id, userId },
     include: {
       stops: {
         orderBy: { orderIndex: 'asc' },
@@ -115,6 +137,6 @@ const toggleShare = async (tripId, userId) => {
 };
 
 module.exports = {
-  getTripsForUser, getTripById, getTripByToken,
+  getTripsForUser, getTripStats, getTripById, getTripByToken,
   createTrip, updateTrip, deleteTrip, toggleShare,
 };

@@ -197,7 +197,11 @@ const getAdminStats = async () => {
   ]);
 
   const topCities = await prisma.city.findMany({
-    orderBy: { popularityScore: 'desc' },
+    orderBy: {
+      stops: {
+        _count: 'desc',
+      },
+    },
     take: 10,
     select: { id: true, name: true, country: true, popularityScore: true, _count: { select: { stops: true } } },
   });

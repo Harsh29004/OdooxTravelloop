@@ -46,7 +46,7 @@ const SharedItineraryPage = () => {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)' }}>
       {/* Navbar */}
-      <div style={{ background: 'white', borderBottom: '1px solid var(--color-border)', padding: '14px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)', padding: '14px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Link to="/dashboard" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 20 }}>🌍</span>
           <span style={{ fontWeight: 700, color: 'var(--color-primary)', fontSize: 16 }}>Traveloop</span>
@@ -62,12 +62,14 @@ const SharedItineraryPage = () => {
         {/* Trip header */}
         <div style={{
           background: trip.coverPhoto
-            ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url(${trip.coverPhoto}) center/cover`
-            : 'linear-gradient(135deg, #0F3D2E, #1D9E75)',
+            ? `linear-gradient(135deg, rgba(79,70,229,0.7) 0%, rgba(109,40,217,0.6) 100%), url(${trip.coverPhoto}) center/cover`
+            : 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6d28d9 100%)',
           borderRadius: 16,
           padding: '32px',
           color: 'white',
           marginBottom: 24,
+          overflow: 'hidden',
+          position: 'relative',
         }}>
           <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 8 }}>
             Shared by {trip.user?.name}
